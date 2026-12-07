@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: clipforge
+    runtime: docker
+    plan: standard        # needs 2 GB RAM for video rendering
+    disk:
+      name: clipforge-data
+      mountPath: /app/data
+      sizeGB: 20
+    envVars:
+      - {key: BASE_URL, sync: false}
+      - {key: ADMIN_EMAIL, sync: false}
+      - {key: OPENAI_API_KEY, sync: false}
+      - {key: ANTHROPIC_API_KEY, sync: false}
+      - {key: REPLICATE_API_TOKEN, sync: false}
+      - {key: VIDEO_MODEL, sync: false}
+      - {key: VIDEO_COST, value: "1"}
+      - {key: VIDEO_SEND_ASPECT, value: "0"}
+      - {key: VIDEO_EXTRA_INPUT, value: "{}"}
+      - {key: VIDEO_SCENE_SECONDS, value: "5"}
+      - {key: RESEND_API_KEY, sync: false}
+      - {key: EMAIL_FROM, sync: false}
+      - {key: FREE_CREDITS, value: "30"}
+      - {key: PRO_CREDITS, value: "100"}
+      - {key: STRIPE_SECRET_KEY, sync: false}
+      - {key: STRIPE_PRICE_ID, sync: false}
+      - {key: STRIPE_WEBHOOK_SECRET, sync: false}
+      - {key: TOKEN_KEY, generateValue: true}
+      - {key: GOOGLE_CLIENT_ID, sync: false}
+      - {key: GOOGLE_CLIENT_SECRET, sync: false}
+      - {key: IG_APP_ID, sync: false}
+      - {key: IG_APP_SECRET, sync: false}
