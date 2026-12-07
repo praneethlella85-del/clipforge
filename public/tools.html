@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipForge: free video tools</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--ink:#0f1b33;--mu:#55627d;--ln:#d8deea;--tape:#ffd23f;--tk:#2a2000}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1122;--sf:#131d36;--ink:#eef2fb;--mu:#9aa8c7;--ln:#26335a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "DM Sans",system-ui,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}.logo{font:800 24px "Bricolage Grotesque";padding:18px 0}
+h1{font-size:clamp(38px,7vw,78px);max-width:14ch}.lead{color:var(--mu);font-size:20px;max-width:52ch;margin:16px 0 26px}
+.card{background:var(--sf);border:2px solid var(--ink);border-radius:16px;padding:20px}
+input[type=text],input[type=password],select{width:100%;padding:12px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+label{font-size:14px;color:var(--mu);font-weight:500;display:block;margin-bottom:4px}
+.btn{border:2px solid var(--ink);background:var(--tape);color:var(--tk);font:700 16px "DM Sans";padding:12px 22px;border-radius:10px;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--tape);transition:width .4s}
+.err{color:#c0392b;font-weight:700}.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin:30px 0}
+.clip{background:var(--sf);border:2px solid var(--ink);border-radius:14px;padding:12px}.clip video{width:100%;aspect-ratio:9/16;background:#000;border-radius:10px}
+.clip h3{font:700 19px "Bricolage Grotesque";margin:10px 0 4px}.clip p{margin:4px 0;color:var(--mu);font-size:15px}
+.clip a{display:inline-block;margin-top:8px;color:var(--tk);background:var(--tape);border:2px solid var(--ink);border-radius:8px;padding:6px 12px;font-weight:700;text-decoration:none}
+footer{color:var(--mu);font-size:14px;padding:30px 0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{border:2px solid var(--ink);background:var(--sf);color:var(--ink);padding:8px 16px;border-radius:8px;font:700 15px "DM Sans";cursor:pointer}.tab[aria-selected=true]{background:var(--tape);color:var(--tk)}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.alt{background:var(--sf);color:var(--ink)}.hist button{margin:4px 6px 0 0;padding:6px 12px;font-size:14px}[hidden]{display:none!important}textarea{width:100%;min-height:130px;padding:12px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.alt{background:var(--sf);color:var(--ink)}.out video{max-width:420px;width:100%;background:#000;border-radius:12px;margin-top:14px}.hist button{margin:4px 6px 0 0;padding:6px 12px;font-size:14px}[hidden]{display:none!important}</style></head><body><div class="w">
+<div class="top"><div class="logo">ClipForge</div><span><a class="btn alt" href="/" style="text-decoration:none">Clip a video</a> <a class="btn alt" href="/create.html" style="text-decoration:none">AI video maker</a></span></div>
+<h1>Free video tools. Pick one, drop a file.</h1>
+<p class="lead">Trim, resize for social, shrink, add AI captions, and more. Your result is ready in a minute.</p>
+<div class="card" id="need" hidden><p>Log in to use the tools. <a href="/">Go to log in</a></p></div>
+<div class="card" id="app" hidden>
+<div class="g" style="grid-template-columns:1fr 1fr"><div><label for="tool">What do you want to do?</label><select id="tool"></select></div><div><label for="f">Video file (up to 1.5 GB)</label><input type="file" id="f" accept="video/*,audio/*"></div></div>
+<div class="g" style="grid-template-columns:1fr 1fr 1fr" id="opts"></div>
+<button class="btn" id="go">Run tool</button><div class="bar" hidden id="bar"><i id="fill"></i></div><div id="st" role="status"></div><div class="out" id="out"></div></div>
+<footer>Free to use. Files are deleted after 24 hours. Only use videos you own or have permission to edit.</footer></div>
+<script>
+const $=i=>document.getElementById(i);
+const TOOLS={trim:['Trim a video',['start','Start (seconds)','end','End (seconds)']],vertical:['Make vertical 9:16 for Reels, Shorts and TikTok (1080x1920)'],square:['Make square 1:1 (1080x1080)'],wide:['Make wide 16:9 (1920x1080)'],compress:['Shrink file size (720p)'],audio:['Extract audio as MP3'],speed:['Change speed',['factor','Speed (0.5 to 2)']],gif:['Make a GIF (8 seconds)',['start','Start (seconds)']],thumbnail:['Grab a thumbnail',['at','Time (seconds)']],srt:['AI subtitles file (.srt), 1 credit'],captions:['AI burned-in captions, 1 credit']};
+Object.entries(TOOLS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v[0];$('tool').appendChild(o)});
+function opts(){$('opts').textContent='';const e=TOOLS[$('tool').value][1]||[];for(let i=0;i<e.length;i+=2){const d=document.createElement('div'),l=document.createElement('label'),n=document.createElement('input');l.textContent=e[i+1];n.type='text';n.id='o_'+e[i];n.setAttribute('inputmode','decimal');d.append(l,n);$('opts').appendChild(d)}}
+$('tool').onchange=opts;opts();
+fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?($('app').hidden=false):($('need').hidden=false));
+const err=m=>{$('st').className='err';$('st').textContent=m};
+$('go').onclick=async()=>{
+  const f=$('f').files[0];$('out').textContent='';$('st').className='';if(!f)return err('Choose a file first.');
+  const q=new URLSearchParams({name:$('tool').value});document.querySelectorAll('[id^=o_]').forEach(i=>i.value&&q.set(i.id.slice(2),i.value));
+  $('go').disabled=true;$('bar').hidden=false;$('fill').style.width='15%';$('st').textContent='Uploading '+f.name+'…';
+  try{const r=await fetch('/api/tool?'+q,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/octet-stream'},body:f});const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong.');
+    $('fill').style.width='50%';$('st').textContent='Processing…';
+    const t=setInterval(async()=>{const d=await (await fetch('/api/tool/'+j.id,{credentials:'same-origin'})).json().catch(()=>({status:'error',error:'Lost the job. Try again.'}));
+      if(d.status==='running')return;clearInterval(t);$('go').disabled=false;$('fill').style.width='100%';
+      if(d.status==='error')return err(d.error);
+      $('st').textContent='Done.';const u='/tfiles/'+j.id+'/'+d.file,x=d.file.split('.')[1];let el;
+      if(x==='mp4'){el=document.createElement('video');el.controls=true}else if(x==='mp3'){el=document.createElement('audio');el.controls=true}else if(x==='jpg'||x==='gif'){el=document.createElement('img');el.alt='Result';el.style.maxWidth='420px';el.style.width='100%'}
+      if(el){el.src=u;$('out').append(el,document.createElement('br'))}
+      const a=document.createElement('a');a.href=u;a.download='clipforge-'+d.file;a.className='btn';a.style.cssText='display:inline-block;margin-top:12px;text-decoration:none';a.textContent='Download '+x.toUpperCase();$('out').appendChild(a)},2000)
+  }catch(e){$('go').disabled=false;err(e.message)}};
+</script></body></html>

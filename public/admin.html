@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipForge · Owner control room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26344c;--txt:#eef3ff;--muted:#91a1bc;--accent:#9df56c;--blue:#8cb8ff;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172642 0,transparent 40%),var(--bg);color:var(--txt);font:15px/1.5 "DM Sans",sans-serif}
+main{max-width:1150px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font:700 25px "Space Grotesk"} .brand span{color:var(--accent)}a{color:var(--blue)}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#1a2940;color:var(--txt);font-weight:700}button.primary{background:var(--accent);color:#14200d;border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}
+h1{font:700 clamp(32px,5vw,48px)/1.1 "Space Grotesk";margin:34px 0 8px}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,#121d30,#0e1727);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 14px 40px #0002}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#0b1423;border:1px solid var(--line);border-radius:12px;padding:16px}.stat b{display:block;font:700 30px "Space Grotesk"}.stat small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.feature{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#0b1423}.pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px}.on{background:#18351f;color:var(--accent)}.off{background:#3b2026;color:var(--red)}
+table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}td input,td select{background:#091221;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:7px;width:95px}td select{width:90px}.tablewrap{overflow:auto}.notice{padding:12px;border-radius:10px;background:#15253c;color:var(--blue);margin:12px 0}.error{color:var(--red)}.hidden{display:none!important}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.features{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="top"><div class="brand">CLIP<span>FORGE</span> <span style="color:var(--muted);font:500 13px 'DM Sans'">/ OWNER CONTROL ROOM</span></div><div><a href="/">Main site</a> &nbsp; <button id="logout">Log out</button></div></div>
+<h1>Your AI studio.<br><span style="color:var(--accent)">Your controls.</span></h1><p class="muted">Owner-only operations, account controls and integration health.</p>
+<div id="status" class="notice">Checking your account…</div>
+<section id="dashboard" class="hidden">
+<div class="stats">
+<div class="stat"><b id="users">—</b><small>Total users</small></div><div class="stat"><b id="pro">—</b><small>Pro accounts</small></div><div class="stat"><b id="jobs">—</b><small>Clip projects</small></div><div class="stat"><b id="videos">—</b><small>AI videos</small></div>
+</div>
+<div class="grid">
+<div class="panel"><h2>AI & integration status</h2><p class="muted">Green means the required API credentials are configured on the server.</p><div class="features" id="features"></div></div>
+<div class="panel"><h2>Owner controls</h2><p class="muted">Manage user credits and plan access. Provider secrets stay in your hosting environment and are never exposed here.</p><p>To enable or disable an AI provider, edit its environment variable in your hosting dashboard and redeploy.</p><p><a href="/create.html">AI video maker</a> · <a href="/tools.html">Video tools</a> · <a href="/accounts.html">Connected accounts</a></p></div>
+</div>
+<div class="panel"><h2>Manage users</h2><p class="muted">Change a user's available credits or plan, then save that row.</p><div class="tablewrap"><table><thead><tr><th>Email</th><th>Plan</th><th>Credits</th><th>Verified</th><th>Save</th></tr></thead><tbody id="people"></tbody></table></div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(url,opt={}){const r=await fetch(url,{credentials:'same-origin',...opt,headers:{'content-type':'application/json',...(opt.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d}
+function el(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n}
+async function load(){try{const me=await api('/api/me');if(!me.admin)throw Error('This account is not the configured owner account. Sign in with ADMIN_EMAIL.');const d=await api('/api/admin/overview');
+$('status').textContent='Signed in as owner: '+me.email;$('dashboard').classList.remove('hidden');
+$('users').textContent=d.counts.users;$('pro').textContent=d.counts.pro;$('jobs').textContent=d.counts.jobs;$('videos').textContent=d.counts.videos;
+const names={clipMaker:'AI clip maker',transcription:'Speech transcription',promptAI:'AI prompt enhancer',textToVideo:'Text-to-video generation',youtube:'YouTube publishing',instagram:'Instagram publishing',email:'Email delivery',payments:'Stripe payments'};
+$('features').replaceChildren(...Object.entries(d.features).map(([k,v])=>{const row=el('div');row.className='feature';row.append(el('span',names[k]||k),Object.assign(el('span',v?'Ready':'Not configured'),{className:'pill '+(v?'on':'off')}));return row}));
+$('people').replaceChildren(...d.users.map(u=>{const tr=el('tr');tr.dataset.id=u.id;tr.append(el('td',u.email));const plan=el('select');['free','pro'].forEach(x=>{const o=el('option',x);o.value=x;plan.append(o)});plan.value=u.plan;const credits=el('input');credits.type='number';credits.min='0';credits.max='100000';credits.value=u.credits;const verified=el('td',u.verified?'Yes':'No');const save=el('button','Save');save.className='primary';save.onclick=async()=>{save.disabled=true;try{await api('/api/admin/users/'+u.id,{method:'PATCH',body:JSON.stringify({plan:plan.value,credits:Number(credits.value)})});save.textContent='Saved';setTimeout(()=>{save.textContent='Save';save.disabled=false},1000)}catch(e){alert(e.message);save.disabled=false}};const ptd=el('td');ptd.append(plan);const ctd=el('td');ctd.append(credits);const std=el('td');std.append(save);tr.append(ptd,ctd,verified,std);return tr}));
+}catch(e){$('status').className='notice error';$('status').textContent=e.message+' · Go to the main site to log in or create your owner account.'}}
+$('logout').onclick=async()=>{try{await api('/api/logout',{method:'POST'});location.href='/'}catch(e){alert(e.message)}};load();
+</script></body></html>

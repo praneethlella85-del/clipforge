@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipForge: AI video maker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--ink:#0f1b33;--mu:#55627d;--ln:#d8deea;--tape:#ffd23f;--tk:#2a2000}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1122;--sf:#131d36;--ink:#eef2fb;--mu:#9aa8c7;--ln:#26335a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "DM Sans",system-ui,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}.logo{font:800 24px "Bricolage Grotesque";padding:18px 0}
+h1{font-size:clamp(38px,7vw,78px);max-width:14ch}.lead{color:var(--mu);font-size:20px;max-width:52ch;margin:16px 0 26px}
+.card{background:var(--sf);border:2px solid var(--ink);border-radius:16px;padding:20px}
+input[type=text],input[type=password],select{width:100%;padding:12px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+label{font-size:14px;color:var(--mu);font-weight:500;display:block;margin-bottom:4px}
+.btn{border:2px solid var(--ink);background:var(--tape);color:var(--tk);font:700 16px "DM Sans";padding:12px 22px;border-radius:10px;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--tape);transition:width .4s}
+.err{color:#c0392b;font-weight:700}.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin:30px 0}
+.clip{background:var(--sf);border:2px solid var(--ink);border-radius:14px;padding:12px}.clip video{width:100%;aspect-ratio:9/16;background:#000;border-radius:10px}
+.clip h3{font:700 19px "Bricolage Grotesque";margin:10px 0 4px}.clip p{margin:4px 0;color:var(--mu);font-size:15px}
+.clip a{display:inline-block;margin-top:8px;color:var(--tk);background:var(--tape);border:2px solid var(--ink);border-radius:8px;padding:6px 12px;font-weight:700;text-decoration:none}
+footer{color:var(--mu);font-size:14px;padding:30px 0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{border:2px solid var(--ink);background:var(--sf);color:var(--ink);padding:8px 16px;border-radius:8px;font:700 15px "DM Sans";cursor:pointer}.tab[aria-selected=true]{background:var(--tape);color:var(--tk)}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.alt{background:var(--sf);color:var(--ink)}.hist button{margin:4px 6px 0 0;padding:6px 12px;font-size:14px}[hidden]{display:none!important}textarea{width:100%;min-height:130px;padding:12px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.alt{background:var(--sf);color:var(--ink)}.out video{max-width:420px;width:100%;background:#000;border-radius:12px;margin-top:14px}.hist button{margin:4px 6px 0 0;padding:6px 12px;font-size:14px}[hidden]{display:none!important}</style></head><body><div class="w">
+<div class="top"><div class="logo">ClipForge</div><span><a class="btn alt" href="/" style="text-decoration:none">Clip a video</a> <a class="btn alt" href="/tools.html" style="text-decoration:none">Tools</a> <a class="btn alt" href="/accounts.html" style="text-decoration:none">Accounts</a></span></div>
+<h1>Describe it. AI makes the video.</h1>
+<p class="lead">Type an idea, let AI turn it into a detailed prompt, and get a finished 1080p video in a few minutes.</p>
+<div class="card" id="need" hidden><p>Log in to make videos. <a href="/">Go to log in</a></p></div>
+<div class="card" id="app" hidden>
+<label for="idea">Your idea</label><textarea id="idea" placeholder="A fox running through a snowy forest at sunrise"></textarea>
+<div style="margin:10px 0 16px"><button class="btn alt" id="imp">Improve my prompt with AI</button> <span id="ie" class="err"></span></div>
+<div class="g" style="grid-template-columns:1fr 1fr"><div><label for="as">Shape</label><select id="as"><option value="9:16">Vertical 9:16 (1080x1920)</option><option value="16:9">Wide 16:9 (1920x1080)</option><option value="1:1">Square 1:1 (1080x1080)</option></select></div>
+<div><label for="len">Length</label><select id="len"><option value="5">5 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option></select></div></div><p id="cost" style="margin:0 0 14px;font-weight:700"></p>
+<button class="btn" id="go">Make video</button>
+<div class="bar" hidden id="bar"><i id="fill"></i></div><div id="st" role="status"></div>
+<div class="out" id="out"></div><div class="hist" id="hist"></div></div>
+<footer>AI video is generated at the model's native size, then upscaled to 1080p. Results can vary. Files are deleted after 24 hours.</footer></div>
+<script src="/share.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const J=async(u,o={})=>{const r=await fetch(u,{credentials:'same-origin',...o,headers:{'content-type':'application/json',...(o.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong.'),{status:r.status});return d};
+let timer,cr=0,cfg={cost:1,scene:5};const nS=()=>Math.min(24,Math.ceil(+$('len').value/cfg.scene)),upd=()=>{const n=nS();$('cost').textContent=n*cfg.cost+' credits ('+n+' scene'+(n>1?'s':'')+'). You have '+cr+'.'};J('/api/video/config').then(c=>{cfg=c;upd()}).catch(()=>{});
+J('/api/me').then(u=>{$('app').hidden=false;cr=u.credits;upd();$('len').onchange=upd;hist()}).catch(()=>$('need').hidden=false);
+$('imp').onclick=async()=>{$('ie').textContent='';$('imp').disabled=true;try{$('idea').value=(await J('/api/video/enhance',{method:'POST',body:JSON.stringify({idea:$('idea').value})})).prompt}catch(e){$('ie').textContent=e.message}$('imp').disabled=false};
+async function hist(){try{const l=await J('/api/video');$('hist').textContent='';if(l.length){const h=document.createElement('label');h.textContent='Your videos';$('hist').append(h,document.createElement('br'));
+  l.forEach(v=>{const b=document.createElement('button');b.className='btn alt';b.textContent=v.prompt.slice(0,28)+' ('+v.status+')';b.onclick=()=>watch(v.id);$('hist').appendChild(b)})}}catch{}}
+function watch(id){clearInterval(timer);$('out').textContent='';$('bar').hidden=false;$('go').disabled=true;
+  const tick=async()=>{let d;try{d=await J('/api/video/'+id)}catch(e){clearInterval(timer);$('go').disabled=false;$('st').className='err';$('st').textContent=e.message;return}
+    $('fill').style.width=d.progress+'%';$('st').className='';$('st').textContent=d.step;
+    if(d.status!=='running'){clearInterval(timer);$('go').disabled=false;
+      if(d.status==='error'){$('st').className='err';$('st').textContent=d.error}
+      else{const u='/vfiles/'+id+'/video.mp4',v=document.createElement('video');v.controls=true;v.src=u;
+        const a=document.createElement('a');a.href=u;a.download='clipforge-video.mp4';a.className='btn';a.style.cssText='display:inline-block;margin-top:12px;text-decoration:none';a.textContent='Download MP4';$('out').append(v,document.createElement('br'),a,share('video',id,{file:'video.mp4',title:d.prompt.slice(0,90),caption:d.prompt}))}
+      J('/api/me').then(u=>{cr=u.credits;upd()}).catch(()=>{})}};
+  timer=setInterval(tick,3000);tick()}
+$('go').onclick=async()=>{$('st').className='';try{const j=await J('/api/video',{method:'POST',body:JSON.stringify({prompt:$('idea').value,aspect:$('as').value,length:+$('len').value})});watch(j.id);hist()}catch(e){$('st').className='err';$('st').textContent=e.message}};
+</script></body></html>

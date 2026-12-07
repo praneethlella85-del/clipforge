@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipForge: videos to 1080p clips</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--ink:#0f1b33;--mu:#55627d;--ln:#d8deea;--tape:#ffd23f;--tk:#2a2000}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1122;--sf:#131d36;--ink:#eef2fb;--mu:#9aa8c7;--ln:#26335a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "DM Sans",system-ui,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}.logo{font:800 24px "Bricolage Grotesque";padding:18px 0}
+h1{font-size:clamp(38px,7vw,78px);max-width:14ch}.lead{color:var(--mu);font-size:20px;max-width:52ch;margin:16px 0 26px}
+.card{background:var(--sf);border:2px solid var(--ink);border-radius:16px;padding:20px}
+input[type=text],input[type=password],select{width:100%;padding:12px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+label{font-size:14px;color:var(--mu);font-weight:500;display:block;margin-bottom:4px}
+.btn{border:2px solid var(--ink);background:var(--tape);color:var(--tk);font:700 16px "DM Sans";padding:12px 22px;border-radius:10px;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--tape);transition:width .4s}
+.err{color:#c0392b;font-weight:700}.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin:30px 0}
+.clip{background:var(--sf);border:2px solid var(--ink);border-radius:14px;padding:12px}.clip video{width:100%;aspect-ratio:9/16;background:#000;border-radius:10px}
+.clip h3{font:700 19px "Bricolage Grotesque";margin:10px 0 4px}.clip p{margin:4px 0;color:var(--mu);font-size:15px}
+.clip a{display:inline-block;margin-top:8px;color:var(--tk);background:var(--tape);border:2px solid var(--ink);border-radius:8px;padding:6px 12px;font-weight:700;text-decoration:none}
+footer{color:var(--mu);font-size:14px;padding:30px 0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{border:2px solid var(--ink);background:var(--sf);color:var(--ink);padding:8px 16px;border-radius:8px;font:700 15px "DM Sans";cursor:pointer}.tab[aria-selected=true]{background:var(--tape);color:var(--tk)}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.alt{background:var(--sf);color:var(--ink)}.hist button{margin:4px 6px 0 0;padding:6px 12px;font-size:14px}[hidden]{display:none!important}</style></head><body><div class="w">
+<div class="top"><div class="logo">ClipForge</div><span><a class="btn alt" href="/create.html" style="text-decoration:none">AI video maker</a> <a class="btn alt" href="/tools.html" style="text-decoration:none">Tools</a> <a class="btn alt" href="/accounts.html" style="text-decoration:none">Accounts</a></span><div id="acct" hidden><span id="who"></span> <button id="up" hidden></button> <button class="btn alt" id="out">Log out</button></div></div>
+<h1>Turn long videos into 1080p clips.</h1>
+<p class="lead">Paste a YouTube link or upload a video. ClipForge transcribes it, finds the best moments with AI, and renders captioned 1080x1920 MP4s.</p>
+<div id="msg" role="status" style="font-weight:700;margin:0 0 12px"></div>
+<div class="card" id="rc" hidden><h2 style="font-size:28px;margin-bottom:12px">Choose a new password</h2><label for="np">New password (8+ characters)</label><input type="password" id="np" autocomplete="new-password"><br><br><button class="btn" id="rb">Save password</button><div class="err" id="re" role="alert"></div></div>
+<div class="card" id="authc"><h2 style="font-size:28px;margin-bottom:12px" id="at">Log in</h2>
+<div class="g" style="grid-template-columns:1fr 1fr"><div><label for="em">Email</label><input type="text" id="em" autocomplete="email"></div><div><label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password"></div></div>
+<button class="btn" id="ab">Log in</button> <button class="btn alt" id="sw">Create an account</button><button class="btn alt" id="fg" type="button">Forgot password?</button><div class="err" id="ae" role="alert"></div></div>
+<div class="card" id="app" hidden><div id="vb" hidden style="border:2px solid var(--ink);background:var(--tape);color:var(--tk);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700">Confirm your email to start clipping. We sent you a link. <button class="btn alt" id="rs" type="button" style="padding:4px 12px;font-size:14px">Resend email</button></div>
+<div class="tabs" role="tablist"><button class="tab" role="tab" id="t1" aria-selected="true">YouTube link</button><button class="tab" role="tab" id="t2" aria-selected="false">Upload a file</button></div>
+<div id="p1"><label for="u">YouTube link</label><input type="text" id="u" placeholder="https://www.youtube.com/watch?v=..."></div>
+<div id="p2" hidden><label for="f">Video file (up to 2 GB)</label><input type="file" id="f" accept="video/*"></div>
+<div class="g" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px"><div><label for="n">Number of clips</label><select id="n"><option>3</option><option selected>5</option><option>8</option></select></div>
+<div><label for="l">Layout</label><select id="l"><option value="fit">Full frame, blurred sides</option><option value="fill">Cropped to fill</option></select></div><div><label for="ml">Max clip length</label><select id="ml"><option value="60">Up to 1 min</option><option value="90">Up to 1.5 min</option><option value="120" selected>Up to 2 min</option></select></div></div>
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-bottom:14px"><input type="checkbox" id="r" style="width:20px;height:20px"> I own this video or have permission to clip it.</label>
+<button class="btn" id="go">Create clips</button> <div class="bar" hidden id="bar"><i id="fill"></i></div><div id="st" role="status"></div>
+<div class="hist" id="hist"></div></div>
+<div class="res" id="res"></div>
+<footer>Only clip videos you own or have rights to. Free to use. Credits refill every day: 1 credit = 1 clip or 1 AI scene. Files are deleted after 24 hours.</footer></div>
+<script src="/share.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const J=async(u,o={})=>{const r=await fetch(u,{credentials:'same-origin',...o,headers:{'content-type':'application/json',...(o.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong.'),{status:r.status});return d};
+let mode='login',tab=1,timer;const qs=new URLSearchParams(location.search),RT=qs.get('reset');
+const show=u=>{$('vb').hidden=!(u&&!u.verified);$('authc').hidden=!!u||!!RT;$('app').hidden=!u;$('acct').hidden=!u;if(u){$('who').textContent=u.email+' · '+u.credits+' free credits left today';$('up').hidden=true;hist()}};
+const me=()=>J('/api/me').then(show).catch(()=>show(null));me();
+if(location.search.includes('upgraded'))$('st').textContent='Thanks! Your plan updates in a few seconds.';
+$('sw').onclick=()=>{mode=mode==='login'?'signup':'login';$('at').textContent=$('ab').textContent=mode==='login'?'Log in':'Create account';$('sw').textContent=mode==='login'?'Create an account':'I have an account'};
+$('ab').onclick=async()=>{try{show(await J('/api/'+mode,{method:'POST',body:JSON.stringify({email:$('em').value,password:$('pw').value})}));$('ae').textContent=''}catch(e){$('ae').textContent=e.message}};
+$('out').onclick=async()=>{await J('/api/logout',{method:'POST'});show(null);$('res').textContent=''};
+$('up').onclick=async()=>{try{location=(await J('/api/billing/checkout',{method:'POST'})).url}catch(e){$('st').className='err';$('st').textContent=e.message}};
+[1,2].forEach(k=>$('t'+k).onclick=()=>{tab=k;$('p1').hidden=k!==1;$('p2').hidden=k!==2;$('t1').setAttribute('aria-selected',k===1);$('t2').setAttribute('aria-selected',k===2)});
+async function hist(){try{const l=await J('/api/jobs');$('hist').textContent='';if(l.length){const h=document.createElement('label');h.textContent='Your projects';$('hist').append(h,document.createElement('br'));
+  l.forEach(j=>{const b=document.createElement('button');b.className='btn alt';b.textContent=j.title.slice(0,28)+' ('+j.status+')';b.onclick=()=>watch(j.id);$('hist').appendChild(b)})}}catch{}}
+function watch(id){clearInterval(timer);$('res').textContent='';let shown=0;$('bar').hidden=false;$('go').disabled=true;
+  const tick=async()=>{let d;try{d=await J('/api/jobs/'+id)}catch(e){clearInterval(timer);$('go').disabled=false;$('st').className='err';$('st').textContent=e.message;return}
+    $('fill').style.width=d.progress+'%';$('st').className='';$('st').textContent=d.step;
+    for(;shown<d.clips.length;shown++){const c=d.clips[shown],u='/files/'+id+'/'+c.file,el=document.createElement('div');el.className='clip';
+      const v=document.createElement('video');v.controls=true;v.preload='metadata';v.src=u;
+      const h=document.createElement('h3');h.textContent=c.title;const p=document.createElement('p');p.textContent='Hook: '+c.hook;
+      const q=document.createElement('p');q.textContent=c.caption+' '+c.hashtags+' (score '+c.score+')';
+      const a=document.createElement('a');a.href=u;a.download=c.file;a.textContent='Download MP4';el.append(v,h,p,q,a,share('clip',id,c));$('res').appendChild(el)}
+    if(d.status!=='running'){clearInterval(timer);$('go').disabled=false;if(d.status==='error'){$('st').className='err';$('st').textContent=d.error}me()}};
+  timer=setInterval(tick,2000);tick()}
+$('go').onclick=async()=>{$('st').className='';$('res').textContent='';
+  const common={count:+$('n').value,layout:$('l').value,rights:$('r').checked,maxLen:+$('ml').value};
+  try{let j;
+    if(tab===1)j=await J('/api/jobs',{method:'POST',body:JSON.stringify({url:$('u').value.trim(),...common})});
+    else{const f=$('f').files[0];if(!f){$('st').className='err';$('st').textContent='Choose a video file first.';return}
+      $('st').textContent='Uploading '+f.name+'…';
+      j=await J('/api/upload?'+new URLSearchParams({name:f.name,count:common.count,layout:common.layout,maxLen:common.maxLen,rights:common.rights?'1':'0'}),{method:'POST',headers:{'content-type':'application/octet-stream'},body:f})}
+    watch(j.id);hist()}catch(e){if(e.status===401)show(null);$('st').className='err';$('st').textContent=e.message}};
+$('rc').hidden=!RT;
+if(qs.get('verified'))$('msg').textContent=qs.get('verified')==='1'?'Email confirmed. You can start clipping.':'That confirmation link expired. Log in and press Resend email.';
+$('fg').onclick=async()=>{try{await J('/api/password/forgot',{method:'POST',body:JSON.stringify({email:$('em').value})});$('ae').style.color='var(--ink)';$('ae').textContent='If that email has an account, a reset link is on its way.'}catch(e){$('ae').style.color='';$('ae').textContent=e.message}};
+$('rb').onclick=async()=>{try{await J('/api/password/reset',{method:'POST',body:JSON.stringify({token:RT,password:$('np').value})});history.replaceState(null,'','/');location.reload()}catch(e){$('re').textContent=e.message}};
+$('rs').onclick=async()=>{try{await J('/api/verify/resend',{method:'POST'});$('rs').textContent='Email sent'}catch(e){$('rs').textContent=e.message}};
+</script></body></html>
